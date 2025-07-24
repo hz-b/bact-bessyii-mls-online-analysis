@@ -1,0 +1,25 @@
+[build-system]
+requires = [ "poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "bact-bessyii-mls-online-analysis"
+version = "0.0.0"
+description = "Online analysis tools for Bessy II and Metrology Light Source."
+authors = ["Pierre Schnizer", "Waheedullah Sulaiman Khail"]
+license = "GPL-3.0"
+homepage = "https://github.com/hz-b/bact-bessyii-mls-online-analysis.git"
+documentation = "https://github.com/hz-b/bact-bessyii-mls-online-analysis"
+repository = "https://github.com/hz-b/bact-bessyii-mls-online-analysis.git"
+keywords = []
+
+[tool.poetry.dependencies]
+python = ">=3.7"
+# todo: find out minimum required instance
+ophyd-async  = ">=0.9.0"
+aioca = "*"
+pyvista = "*"
+numpy = "*"
+
+[tool.poetry.dev-dependencies]
+pytest-asyncio = "*"
