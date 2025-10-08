@@ -1,8 +1,11 @@
 import asyncio
+import sys
 
 import pyvista as pv
 from matplotlib import colormaps
 
+
+stream = sys.stderr
 
 class Plotter:
     """
@@ -43,7 +46,11 @@ class Plotter:
         """
         self.grid.points[:, 2] = Z.ravel()
         self.grid["mag"] = Z.ravel()
-        self.plotter.update_coordinates(self.grid.points, render=True)
+        # self.grid.modified(
+        # stream.write("rendering")
+        # stream.flush()
+        self.plotter.render()
+        # self.plotter.update_coordinates(self.grid.points, render=True)
 
     async def update(self):
         """
