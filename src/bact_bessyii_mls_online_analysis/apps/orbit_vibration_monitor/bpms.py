@@ -113,11 +113,12 @@ def unpack_fast(data) -> BPMDataModel:
 
     return BPMDataModel(
         name=name,
+        timestamp=int(data[f"{name}-timestamp"]["value"]),
         x=BPMDataPlaneModel(
-            values=data[f"{name}-x-fast_data"]["value"],
+            values=data[f"{name}-x-tbt_data"]["value"],
         ),
         y=BPMDataPlaneModel(
-            values=data[f"{name}-y-fast_data"]["value"],
+            values=data[f"{name}-y-tbt_data"]["value"],
         ),
     )
 
@@ -130,18 +131,20 @@ class BPMDataPlane(StandardReadable):
         Read shall wait for new data
     """
 
+    # f"ca://{prefix}:signals:fa.{channel}",
+
     def __init__(self, prefix: str, *, name: str, channel: str):
         with self.add_children_as_readables():
-            self.fast_data = epics_signal_r(
+            self.tbt_data = epics_signal_r(
                 Array1D[np.int32],
-                f"ca://{prefix}:signals:fa.{channel}",
+                f"ca://{prefix}:signals:tdp_synth.{channel}",
                 name="spec",
             )
         super().__init__(name=name)
 
     @AsyncStatus.wrap
     async def read(self):
-        await wait_for_new_value(self.fast_data, timeout=5)
+        await wait_for_new_value(self.tbt_data, timeout=20)
         return await super().read()
 
 
@@ -150,6 +153,11 @@ class BPMData(StandardReadable):
         with self.add_children_as_readables():
             self.x = BPMDataPlane(prefix=prefix, name="x", channel="X")
             self.y = BPMDataPlane(prefix=prefix, name="y", channel="Y")
+            self.timestamp = epics_signal_r(
+                str,
+                f"ca://{prefix}:signals:tdp_synth.MT",
+                name="spec",
+            )
         super().__init__(name=name)
 
 
@@ -173,6 +181,7 @@ def mls_bpms():
 
     bpms = [BPMSpectrum(prefix=name.upper(), name=name) for name in bpm_names]
     return bpms
+
 
 def bessyii_bpms():
     """
@@ -206,7 +215,8 @@ def concatenate(data: Sequence[BPMDataModel]) -> BPMDataModel:
     return BPMDataModel(
         x=concatenate_one([d.x for d in data]),
         y=concatenate_one([d.y for d in data]),
-        name=data[0].name
+        name=data[0].name,
+        timestamp=[d.timestamp for d in data]
     )
 
 
@@ -251,4 +261,10 @@ async def unpack_read(t_bpm):
         properly not needed any more when the items above
         are part of the package
     """
-    return unpack_fast(await t_bpm.read())
+    name = t_bpm.name
+    try:
+        logger.debug(f"reading bpm {name}")
+        d = await t_bpm.read()
+    except Exception:
+        logger.error(f"Failed reading bpm {name}")
+    return unpack_fast(d)

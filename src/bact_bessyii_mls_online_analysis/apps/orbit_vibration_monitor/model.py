@@ -4,12 +4,14 @@ from typing import Sequence
 
 @dataclass
 class BPMDataPlane:
-    values: Sequence[float]
+    values: Sequence[int]
+
 
 @dataclass
 class BPMData:
     x: BPMDataPlane
     y: BPMDataPlane
+    timestamp: int
     name: str
 
 
