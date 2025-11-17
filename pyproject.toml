@@ -20,6 +20,8 @@ ophyd-async  = ">=0.9.0"
 aioca = "*"
 pyvista = "*"
 numpy = "*"
+h5py = "*"
+jsons = "*"
 
 [tool.poetry.dev-dependencies]
 pytest-asyncio = "*"
